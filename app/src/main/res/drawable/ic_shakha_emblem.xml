@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Subtle warm gold rising sun arc at base -->
+    <path
+        android:fillColor="#FFD180"
+        android:pathData="M28,76 A26,26 0 0,1 80,76 Z" />
+    <!-- Flagpole (Dhwaj Danda) -->
+    <path
+        android:fillColor="#FFF8F0"
+        android:pathData="M37,25 L41,25 L41,82 L37,82 Z" />
+    <!-- Flagpole finial sphere -->
+    <path
+        android:fillColor="#FFE082"
+        android:pathData="M39,21 A3.5,3.5 0 1,0 39,28 A3.5,3.5 0 1,0 39,21 Z" />
+    <!-- Traditional swallow-tailed Bhagwa Dhwaj silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41,29 L78,34 L63,45 L76,56 L41,53 Z" />
+    <!-- Base pedestal -->
+    <path
+        android:fillColor="#FFF8F0"
+        android:pathData="M31,80 L47,80 L49,85 L29,85 Z" />
+</vector>

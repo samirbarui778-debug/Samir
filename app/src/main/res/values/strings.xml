@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">শাখা সাথী</string>
+    <string name="app_tagline">দৈনিক শাখা পরিচালনা, সংস্কার ও সংগঠন</string>
+    <string name="nav_home">হোম</string>
+    <string name="nav_rituals">শাখা বিধি</string>
+    <string name="nav_members">স্বয়ংসেবক</string>
+    <string name="nav_finance">হিসাব</string>
+    <string name="nav_notices">সংবাদ</string>
+    <string name="sign_in_google">Google দিয়ে সাইন ইন করুন</string>
+    <string name="sign_out">সাইন আউট</string>
+    <string name="sync_active">ক্লাউড সিঙ্ক চালু</string>
+    <string name="sync_now">সিঙ্ক করুন</string>
+    <string name="notification_channel_urgent">জরুরি শাখা বার্তা</string>
+    <string name="notification_channel_urgent_desc">শাখার জরুরি নোটিশ ও বিশেষ ঘোষণার জন্য তাৎক্ষণিক বিজ্ঞপ্তি</string>
+</resources>

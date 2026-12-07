@@ -1,0 +1,6 @@
+{
+  "name": "শাখা সাথী",
+  "description": "RSS শাখা পরিচালনা, ধ্বজ বন্দনা, প্রার্থনা, সূর্য নমস্কার, যোগাসন, স্বয়ংসেবক উপস্থিতি, সাপ্তাহিক চাঁদা ও বার্ষিক প্রতিবেদন এবং নোটিশ বোর্ড অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

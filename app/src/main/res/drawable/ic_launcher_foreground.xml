@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Rising sun arc inside 66dp safe zone (x:21..87, y:21..87) -->
+    <path
+        android:fillColor="#FFD180"
+        android:pathData="M30,75 A24,24 0 0,1 78,75 Z" />
+    <!-- Flagpole -->
+    <path
+        android:fillColor="#FFF8F0"
+        android:pathData="M38,26 L42,26 L42,81 L38,81 Z" />
+    <!-- Finial -->
+    <path
+        android:fillColor="#FFE082"
+        android:pathData="M40,22 A3.2,3.2 0 1,0 40,28.4 A3.2,3.2 0 1,0 40,22 Z" />
+    <!-- Swallow-tailed pennant flag -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,30 L77,35 L63,45 L75,55 L42,52 Z" />
+    <!-- Pedestal -->
+    <path
+        android:fillColor="#FFF8F0"
+        android:pathData="M32,79 L48,79 L50,84 L30,84 Z" />
+</vector>

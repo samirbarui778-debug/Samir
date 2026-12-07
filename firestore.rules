@@ -1,0 +1,222 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // Entity validation blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['userId', 'displayName', 'shakhaName', 'nagarName', 'shakhaTime', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['userId', 'displayName', 'shakhaName', 'nagarName', 'shakhaTime', 'createdAt', 'updatedAt']) &&
+             data.userId is string && data.userId == userId &&
+             data.displayName is string && data.displayName.size() <= 100 &&
+             data.shakhaName is string && data.shakhaName.size() >= 1 && data.shakhaName.size() <= 100 &&
+             data.nagarName is string && data.nagarName.size() <= 100 &&
+             data.shakhaTime is string && data.shakhaTime.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSwayamsevak(data) {
+      return data.keys().hasAll(['name', 'phone', 'address', 'ageGroup', 'responsibility', 'bloodGroup', 'joinedDate', 'active', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['name', 'phone', 'address', 'ageGroup', 'responsibility', 'bloodGroup', 'joinedDate', 'active', 'createdAt', 'updatedAt']) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.phone is string && data.phone.size() <= 25 &&
+             data.address is string && data.address.size() <= 200 &&
+             data.ageGroup is string && data.ageGroup in ['SHISHU', 'BAL', 'TARUN', 'PROUDH'] &&
+             data.responsibility is string && data.responsibility.size() <= 60 &&
+             data.bloodGroup is string && data.bloodGroup.size() <= 12 &&
+             data.joinedDate is string && data.joinedDate.size() <= 20 &&
+             data.active is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidAttendanceRecord(data) {
+      return data.keys().hasAll(['dateKey', 'year', 'month', 'presentMemberIds', 'totalMembers', 'presentCount', 'notes', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['dateKey', 'year', 'month', 'presentMemberIds', 'totalMembers', 'presentCount', 'notes', 'createdAt', 'updatedAt']) &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.year is int && data.year >= 2000 && data.year <= 2100 &&
+             data.month is int && data.month >= 1 && data.month <= 12 &&
+             data.presentMemberIds is list && data.presentMemberIds.size() <= 500 &&
+             (data.presentMemberIds.size() == 0 || data.presentMemberIds[0] is string) &&
+             data.totalMembers is int && data.totalMembers >= 0 && data.totalMembers <= 1000 &&
+             data.presentCount is int && data.presentCount >= 0 && data.presentCount <= 1000 &&
+             data.notes is string && data.notes.size() <= 300 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWeeklyCollection(data) {
+      return data.keys().hasAll(['dateKey', 'weekLabel', 'year', 'month', 'amount', 'donorName', 'category', 'notes', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['dateKey', 'weekLabel', 'year', 'month', 'amount', 'donorName', 'category', 'notes', 'createdAt', 'updatedAt']) &&
+             data.dateKey is string && data.dateKey.size() >= 1 && data.dateKey.size() <= 20 &&
+             data.weekLabel is string && data.weekLabel.size() >= 1 && data.weekLabel.size() <= 60 &&
+             data.year is int && data.year >= 2000 && data.year <= 2100 &&
+             data.month is int && data.month >= 1 && data.month <= 12 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 10000000 &&
+             data.donorName is string && data.donorName.size() >= 1 && data.donorName.size() <= 80 &&
+             data.category is string && data.category in ['SAPTAHIK', 'GURU_DAKSHINA', 'SEVA', 'UTSAB'] &&
+             data.notes is string && data.notes.size() <= 300 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMediaNoteItem(data) {
+      return data.keys().hasAll(['title', 'content', 'mediaType', 'mediaUri', 'photoThumbnailBase64', 'category', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'content', 'mediaType', 'mediaUri', 'photoThumbnailBase64', 'category', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.content is string && data.content.size() <= 3000 &&
+             data.mediaType is string && data.mediaType in ['NOTE', 'PHOTO', 'VIDEO'] &&
+             data.mediaUri is string && data.mediaUri.size() <= 500 &&
+             data.photoThumbnailBase64 is string && data.photoThumbnailBase64.size() <= 250000 &&
+             data.category is string && data.category.size() <= 50 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidNoticeItem(data) {
+      return data.keys().hasAll(['title', 'message', 'priority', 'eventDate', 'notified', 'createdAt', 'updatedAt']) &&
+             data.keys().hasOnly(['title', 'message', 'priority', 'eventDate', 'notified', 'createdAt', 'updatedAt']) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 1500 &&
+             data.priority is string && data.priority in ['NORMAL', 'IMPORTANT', 'URGENT'] &&
+             data.eventDate is string && data.eventDate.size() <= 40 &&
+             data.notified is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // User profile & nested Shakha collections
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'shakhaName', 'nagarName', 'shakhaTime', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /members/{memberId} {
+        allow get: if isOwner(userId) && isValidId(memberId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(memberId) &&
+                         isValidSwayamsevak(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(memberId) &&
+                         isValidSwayamsevak(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'address', 'ageGroup', 'responsibility', 'bloodGroup', 'joinedDate', 'active', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(memberId);
+      }
+
+      match /attendance/{attendanceId} {
+        allow get: if isOwner(userId) && isValidId(attendanceId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(attendanceId) &&
+                         isValidAttendanceRecord(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(attendanceId) &&
+                         isValidAttendanceRecord(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dateKey', 'year', 'month', 'presentMemberIds', 'totalMembers', 'presentCount', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(attendanceId);
+      }
+
+      match /collections/{collectionId} {
+        allow get: if isOwner(userId) && isValidId(collectionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(collectionId) &&
+                         isValidWeeklyCollection(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(collectionId) &&
+                         isValidWeeklyCollection(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['dateKey', 'weekLabel', 'year', 'month', 'amount', 'donorName', 'category', 'notes', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(collectionId);
+      }
+
+      match /mediaItems/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidMediaNoteItem(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(itemId) &&
+                         isValidMediaNoteItem(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'mediaType', 'mediaUri', 'photoThumbnailBase64', 'category', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+
+      match /notices/{noticeId} {
+        allow get: if isOwner(userId) && isValidId(noticeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(noticeId) &&
+                         isValidNoticeItem(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(noticeId) &&
+                         isValidNoticeItem(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['title', 'message', 'priority', 'eventDate', 'notified', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(noticeId);
+      }
+    }
+  }
+}

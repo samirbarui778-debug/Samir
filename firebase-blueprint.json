@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Shakha coordinator profile and Shakha metadata",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Coordinator display name"
+        },
+        "shakhaName": {
+          "type": "string",
+          "description": "Name of the RSS Shakha"
+        },
+        "nagarName": {
+          "type": "string",
+          "description": "Nagar or Khanda name"
+        },
+        "shakhaTime": {
+          "type": "string",
+          "description": "Daily Shakha schedule time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["userId", "displayName", "shakhaName", "nagarName", "shakhaTime", "createdAt", "updatedAt"]
+    },
+    "Swayamsevak": {
+      "title": "Swayamsevak",
+      "description": "Member record in the Shakha directory",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the Swayamsevak"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number"
+        },
+        "address": {
+          "type": "string",
+          "description": "Residential address"
+        },
+        "ageGroup": {
+          "type": "string",
+          "enum": ["SHISHU", "BAL", "TARUN", "PROUDH"],
+          "description": "Age category (Shishu, Bal, Tarun, Proudh)"
+        },
+        "responsibility": {
+          "type": "string",
+          "description": "Dayitva or role in the Shakha"
+        },
+        "bloodGroup": {
+          "type": "string",
+          "description": "Blood group for emergency reference"
+        },
+        "joinedDate": {
+          "type": "string",
+          "description": "Joining date in YYYY-MM-DD format"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the member is currently active"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["name", "phone", "address", "ageGroup", "responsibility", "bloodGroup", "joinedDate", "active", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily Shakha attendance log",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "Date key in YYYY-MM-DD format"
+        },
+        "year": {
+          "type": "integer",
+          "description": "Calendar year"
+        },
+        "month": {
+          "type": "integer",
+          "description": "Calendar month (1-12)"
+        },
+        "presentMemberIds": {
+          "type": "array",
+          "description": "Bounded list of present member document IDs"
+        },
+        "totalMembers": {
+          "type": "integer",
+          "description": "Total active members counted on this date"
+        },
+        "presentCount": {
+          "type": "integer",
+          "description": "Number of present members"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional daily Shakha remarks"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["dateKey", "year", "month", "presentMemberIds", "totalMembers", "presentCount", "notes", "createdAt", "updatedAt"]
+    },
+    "WeeklyCollection": {
+      "title": "WeeklyCollection",
+      "description": "Weekly Chanda / Guru Dakshina / Seva contribution entry",
+      "type": "object",
+      "properties": {
+        "dateKey": {
+          "type": "string",
+          "description": "Collection date in YYYY-MM-DD format"
+        },
+        "weekLabel": {
+          "type": "string",
+          "description": "Human-readable week label"
+        },
+        "year": {
+          "type": "integer",
+          "description": "Collection year"
+        },
+        "month": {
+          "type": "integer",
+          "description": "Collection month (1-12)"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Collected amount in INR"
+        },
+        "donorName": {
+          "type": "string",
+          "description": "Contributor name or collective label"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["SAPTAHIK", "GURU_DAKSHINA", "SEVA", "UTSAB"],
+          "description": "Collection category"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional receipt or remark"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["dateKey", "weekLabel", "year", "month", "amount", "donorName", "category", "notes", "createdAt", "updatedAt"]
+    },
+    "MediaNoteItem": {
+      "title": "MediaNoteItem",
+      "description": "Uploaded photo, video reference, or Bauddhik/Shakha note",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Title of the note or media item"
+        },
+        "content": {
+          "type": "string",
+          "description": "Note text or media caption"
+        },
+        "mediaType": {
+          "type": "string",
+          "enum": ["NOTE", "PHOTO", "VIDEO"],
+          "description": "Type of entry"
+        },
+        "mediaUri": {
+          "type": "string",
+          "description": "Local content URI or external video URL"
+        },
+        "photoThumbnailBase64": {
+          "type": "string",
+          "description": "Compressed Base64 JPEG preview for cloud-synced photos"
+        },
+        "category": {
+          "type": "string",
+          "description": "Topic category"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["title", "content", "mediaType", "mediaUri", "photoThumbnailBase64", "category", "createdAt", "updatedAt"]
+    },
+    "NoticeItem": {
+      "title": "NoticeItem",
+      "description": "Shakha notice board announcement or urgent alert",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Notice headline"
+        },
+        "message": {
+          "type": "string",
+          "description": "Notice body or urgent alert message"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["NORMAL", "IMPORTANT", "URGENT"],
+          "description": "Urgency level"
+        },
+        "eventDate": {
+          "type": "string",
+          "description": "Optional scheduled event date or time"
+        },
+        "notified": {
+          "type": "boolean",
+          "description": "Whether push alert was dispatched"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()"
+        }
+      },
+      "required": ["title", "message", "priority", "eventDate", "notified", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Coordinator profile and Shakha details scoped to authenticated user"
+    },
+    "/users/{userId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Swayamsevak" },
+      "description": "Swayamsevak directory scoped to user"
+    },
+    "/users/{userId}/attendance/{attendanceId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance records scoped to user"
+    },
+    "/users/{userId}/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/WeeklyCollection" },
+      "description": "Weekly Chanda and Guru Dakshina records scoped to user"
+    },
+    "/users/{userId}/mediaItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MediaNoteItem" },
+      "description": "Notes, photos, and videos scoped to user"
+    },
+    "/users/{userId}/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/NoticeItem" },
+      "description": "Notice board items and urgent alerts scoped to user"
+    }
+  }
+}
