@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SRB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .code-font {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-orange-500 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364-1.414-1.414M7.05 7.05 5.636 5.636m12.728 0-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="headerBranchTitle" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">SRB</h1>
+          <p class="text-xs text-slate-500">ধাপ ৫: স্বয়ংসেবক, হাজিরা, হিসাব, নোটিশ, পাঠ-যোগ, ছবি ও ফাইল এক্সপোর্ট</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="saveStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          অটো-সেভ চালু
+        </span>
+        <input id="importFileInput" type="file" accept=".xml,.rss,.json,application/xml,text/xml,application/json" class="hidden" />
+        <button id="importBtn" type="button" class="px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition">
+          ফাইল ইম্পোর্ট
+        </button>
+        <button id="resetBtn" type="button" class="px-3 py-1.5 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          রিসেট
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Module Navigation Bar -->
+    <nav class="border-t border-slate-100 bg-slate-50/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar py-2">
+        <button type="button" data-main-tab="members" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-orange-500 text-white shadow-sm transition">
+          স্বয়ংসেবক (<span id="navMemberCount">0</span>)
+        </button>
+        <button type="button" data-main-tab="attendance" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-slate-700 hover:bg-white transition">
+          হাজিরা
+        </button>
+        <button type="button" data-main-tab="finance" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-slate-700 hover:bg-white transition">
+          অর্থের হিসাব
+        </button>
+        <button type="button" data-main-tab="notices" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-slate-700 hover:bg-white transition">
+          নোটিশবোর্ড (<span id="navNoticeCount">0</span>)
+        </button>
+        <button type="button" data-main-tab="library" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-slate-700 hover:bg-white transition">
+          গান, প্রার্থনা ও যোগ
+        </button>
+        <button type="button" data-main-tab="gallery" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-slate-700 hover:bg-white transition">
+          ছবি গ্যালারি (<span id="navPhotoCount">0</span>)
+        </button>
+        <button type="button" data-main-tab="export" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-slate-700 hover:bg-white transition">
+          ফাইল ও XML এক্সপোর্ট
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <!-- ==================== SECTION 1: MEMBERS ==================== -->
+    <section id="sec-members" class="main-section grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: Add/Edit Volunteer Form -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="itemFormHeading" class="text-base font-semibold text-slate-900">নতুন স্বয়ংসেবক যোগ করুন</h2>
+          <span class="text-xs text-orange-600 font-medium">সদস্য প্রোফাইল</span>
+        </div>
+        <form id="itemForm" class="space-y-3.5">
+          <!-- Photo Upload + URL -->
+          <div class="p-3 rounded-xl bg-orange-50/60 border border-orange-200/80 flex items-center gap-3">
+            <div id="photoPreviewBox" class="w-16 h-16 rounded-xl bg-white border border-orange-200 flex items-center justify-center overflow-hidden shrink-0 text-slate-400 text-xs text-center">
+              <span>ছবি নেই</span>
+            </div>
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
+                <button id="uploadPhotoBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">
+                  ছবি আপলোড
+                </button>
+                <button id="clearPhotoBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white hover:bg-red-50 text-red-600 border border-slate-200 transition">
+                  সরান
+                </button>
+              </div>
+              <input id="memberPhotoUrl" type="url" placeholder="অথবা ছবির লিঙ্ক (URL)..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs code-font focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="memberName" class="block text-xs font-medium text-slate-700 mb-1">স্বয়ংসেবকের নাম *</label>
+              <input id="memberName" type="text" required placeholder="যেমন: সুমন চ্যাটার্জী" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="memberPhone" class="block text-xs font-medium text-slate-700 mb-1">ফোন নম্বর *</label>
+              <input id="memberPhone" type="tel" required placeholder="+91 98300 00000" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm code-font focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="memberRole" class="block text-xs font-medium text-slate-700 mb-1">পদ / দায়িত্ব *</label>
+              <input id="memberRole" type="text" required placeholder="মুখ্য শিক্ষক, কার্যবাহ, সদস্য" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="memberBloodGroup" class="block text-xs font-medium text-slate-700 mb-1">রক্তের গ্রুপ</label>
+              <select id="memberBloodGroup" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <option value="">নির্বাচন করুন</option>
+                <option value="A+">A+</option><option value="A-">A-</option>
+                <option value="B+">B+</option><option value="B-">B-</option>
+                <option value="O+">O+</option><option value="O-">O-</option>
+                <option value="AB+">AB+</option><option value="AB-">AB-</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="memberOccupation" class="block text-xs font-medium text-slate-700 mb-1">পেশা</label>
+              <input id="memberOccupation" type="text" placeholder="শিক্ষক, ব্যবসা, ছাত্র" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="memberUnit" class="block text-xs font-medium text-slate-700 mb-1">শাখা / এলাকা</label>
+              <input id="memberUnit" type="text" placeholder="বসুধা শাখা" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="memberAddress" class="block text-xs font-medium text-slate-700 mb-1">সম্পূর্ণ ঠিকানা</label>
+            <textarea id="memberAddress" rows="2" placeholder="গ্রাম/পাড়া, পোস্ট, জেলা, পিন..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="memberJoinDate" class="block text-xs font-medium text-slate-700 mb-1">যোগদানের তারিখ</label>
+              <input id="memberJoinDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="memberEmergency" class="block text-xs font-medium text-slate-700 mb-1">জরুরি যোগাযোগ / নোট</label>
+              <input id="memberEmergency" type="text" placeholder="জরুরি নম্বর বা মন্তব্য" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="saveItemBtn" type="submit" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-sm transition">
+              + স্বয়ংসেবক যোগ করুন
+            </button>
+            <button id="cancelEditBtn" type="button" class="hidden px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+              বাতিল করুন
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Directory Cards -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-semibold text-slate-900">স্বয়ংসেবক তালিকা (<span id="itemCountBadge">0</span>)</h2>
+          <button id="quickCsvBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+            Excel (CSV) ডাউনলোড
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
+            <input id="searchInput" type="search" placeholder="নাম, ফোন, পদ, পেশা বা ঠিকানা দিয়ে খুঁজুন..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <select id="bloodFilter" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+              <option value="">সব রক্তের গ্রুপ</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+        </div>
+        <div id="itemsList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 2: ATTENDANCE (হাজিরা) ==================== -->
+    <section id="sec-attendance" class="main-section hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">স্বয়ংসেবকদের দৈনিক হাজিরা</h2>
+            <p class="text-xs text-slate-500">তারিখ বেছে নিয়ে প্রতিটি স্বয়ংসেবকের উপস্থিতি চিহ্নিত করুন</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="attendanceDate" class="text-xs font-medium text-slate-600">তারিখ:</label>
+            <input id="attendanceDate" type="date" class="rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            <button id="markAllPresentBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              সবাই উপস্থিত
+            </button>
+            <button id="downloadAttendanceCsvBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-white transition">
+              হাজিরা CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- Attendance Stats -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+            <div class="text-xs text-slate-500">মোট স্বয়ংসেবক</div>
+            <div id="attTotal" class="text-xl font-bold text-slate-900 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+            <div class="text-xs text-emerald-700">উপস্থিত</div>
+            <div id="attPresent" class="text-xl font-bold text-emerald-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-center">
+            <div class="text-xs text-rose-700">অনুপস্থিত</div>
+            <div id="attAbsent" class="text-xl font-bold text-rose-700 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <!-- Attendance Checklist -->
+        <div id="attendanceList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 3: FINANCE (অর্থের হিসাব) ==================== -->
+    <section id="sec-finance" class="main-section hidden space-y-5">
+      <!-- Finance KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm p-4">
+          <div class="text-xs font-medium text-emerald-700">মোট আয় / জমা</div>
+          <div id="finIncomeTotal" class="text-2xl font-bold text-emerald-700 mt-1">₹0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-rose-200 shadow-sm p-4">
+          <div class="text-xs font-medium text-rose-700">মোট ব্যয় / খরচ</div>
+          <div id="finExpenseTotal" class="text-2xl font-bold text-rose-700 mt-1">₹0</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-orange-200 shadow-sm p-4">
+          <div class="text-xs font-medium text-orange-700">বর্তমান ব্যালেন্স</div>
+          <div id="finBalanceTotal" class="text-2xl font-bold text-slate-900 mt-1">₹0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Add Transaction Form -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-base font-semibold text-slate-900 mb-3.5">নতুন আয় বা ব্যয় যোগ করুন</h2>
+          <form id="financeForm" class="space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="finType" class="block text-xs font-medium text-slate-700 mb-1">ধরন *</label>
+                <select id="finType" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                  <option value="income">আয় / জমা (+)</option>
+                  <option value="expense">ব্যয় / খরচ (-)</option>
+                </select>
+              </div>
+              <div>
+                <label for="finAmount" class="block text-xs font-medium text-slate-700 mb-1">টাকার পরিমাণ (₹) *</label>
+                <input id="finAmount" type="number" min="1" step="any" required placeholder="যেমন: 500" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm code-font focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+            </div>
+            <div>
+              <label for="finDesc" class="block text-xs font-medium text-slate-700 mb-1">বিবরণ *</label>
+              <input id="finDesc" type="text" required placeholder="যেমন: গুরুদক্ষিণা সংগ্রহ বা অনুষ্ঠানের খরচ" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="finCategory" class="block text-xs font-medium text-slate-700 mb-1">খাত / ক্যাটাগরি</label>
+                <select id="finCategory" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                  <option value="গুরুদক্ষিণা">গুরুদক্ষিণা</option>
+                  <option value="মাসিক চাঁদা">মাসিক চাঁদা</option>
+                  <option value="অনুষ্ঠান ও উৎসব">অনুষ্ঠান ও উৎসব</option>
+                  <option value="সেবা কার্য">সেবা কার্য</option>
+                  <option value="শাখা সামগ্রী">শাখা সামগ্রী</option>
+                  <option value="অন্যান্য">অন্যান্য</option>
+                </select>
+              </div>
+              <div>
+                <label for="finDate" class="block text-xs font-medium text-slate-700 mb-1">তারিখ</label>
+                <input id="finDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-sm transition">
+              + হিসাব যোগ করুন
+            </button>
+          </form>
+        </div>
+
+        <!-- Transactions List -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-semibold text-slate-900">আয়-ব্যয়ের তালিকা</h2>
+            <button id="downloadFinanceCsvBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+              হিসাব CSV
+            </button>
+          </div>
+          <div id="financeList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 4: NOTICES (নোটিশবোর্ড) ==================== -->
+    <section id="sec-notices" class="main-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-base font-semibold text-slate-900 mb-3.5">নতুন নোটিশ প্রকাশ করুন</h2>
+        <form id="noticeForm" class="space-y-3">
+          <div>
+            <label for="noticeTitle" class="block text-xs font-medium text-slate-700 mb-1">নোটিশের শিরোনাম *</label>
+            <input id="noticeTitle" type="text" required placeholder="যেমন: রবিবারের বিশেষ শাখা ও বৈঠক" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="noticeDate" class="block text-xs font-medium text-slate-700 mb-1">তারিখ</label>
+              <input id="noticeDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="noticePriority" class="block text-xs font-medium text-slate-700 mb-1">গুরুত্ব</label>
+              <select id="noticePriority" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                <option value="normal">সাধারণ</option>
+                <option value="urgent">জরুরি</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="noticeBody" class="block text-xs font-medium text-slate-700 mb-1">বিস্তারিত বার্তা *</label>
+            <textarea id="noticeBody" rows="3" required placeholder="সময়, স্থান ও বিস্তারিত নির্দেশনা লিখুন..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-sm transition">
+            + নোটিশ যোগ করুন
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <h2 class="text-base font-semibold text-slate-900">সকল নোটিশ</h2>
+        <div id="noticesList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 5: LIBRARY (গান, প্রার্থনা, সুভাষিতম, ভোজন মন্ত্র, সূর্য প্রণাম, যোগাসন) ==================== -->
+    <section id="sec-library" class="main-section hidden space-y-5">
+      <!-- Sub-tabs -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3 flex flex-wrap gap-2">
+        <button type="button" data-lib-tab="song" class="lib-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-500 text-white transition">গান</button>
+        <button type="button" data-lib-tab="prayer" class="lib-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">প্রার্থনা</button>
+        <button type="button" data-lib-tab="subhashitam" class="lib-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">সুভাষিতম</button>
+        <button type="button" data-lib-tab="bhojan" class="lib-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">ভোজন মন্ত্র</button>
+        <button type="button" data-lib-tab="surya" class="lib-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">সূর্য প্রণাম</button>
+        <button type="button" data-lib-tab="yoga" class="lib-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition">যোগাসন</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Add New Content Item -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 id="libFormTitle" class="text-base font-semibold text-slate-900 mb-3.5">নতুন গান যোগ করুন</h2>
+          <form id="libraryForm" class="space-y-3">
+            <div>
+              <label for="libItemTitle" class="block text-xs font-medium text-slate-700 mb-1">শিরোনাম *</label>
+              <input id="libItemTitle" type="text" required placeholder="শিরোনাম লিখুন..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+            </div>
+            <div>
+              <label for="libItemContent" class="block text-xs font-medium text-slate-700 mb-1">মূল পাঠ / মন্ত্র / পদ্ধতি *</label>
+              <textarea id="libItemContent" rows="5" required placeholder="সম্পূর্ণ লেখা এখানে লিখুন..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+            </div>
+            <div>
+              <label for="libItemNote" class="block text-xs font-medium text-slate-700 mb-1">অর্থ / উপকারিতা / টীকা (ঐচ্ছিক)</label>
+              <textarea id="libItemNote" rows="2" placeholder="বঙ্গানুবাদ, উপকারিতা বা নির্দেশনা..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-sm transition">
+              + সংরক্ষণ করুন
+            </button>
+          </form>
+        </div>
+
+        <!-- Library Cards List -->
+        <div class="lg:col-span-7 space-y-3.5" id="libraryList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 6: PHOTO GALLERY (ছবি গ্যালারি) ==================== -->
+    <section id="sec-gallery" class="main-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-base font-semibold text-slate-900 mb-3.5">গ্যালারিতে নতুন ছবি যোগ করুন</h2>
+        <form id="galleryForm" class="space-y-3">
+          <div class="p-3 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-center space-y-2">
+            <div id="galleryPreviewBox" class="h-36 rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden text-xs text-slate-400">
+              <span>ছবি নির্বাচন করুন</span>
+            </div>
+            <input id="galleryFileInput" type="file" accept="image/*" class="hidden" />
+            <button id="uploadGalleryBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-500 hover:bg-orange-600 text-white transition">
+              ডিভাইস থেকে ছবি বাছুন
+            </button>
+            <input id="galleryUrlInput" type="url" placeholder="অথবা ছবির লিঙ্ক (URL)..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs code-font focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label for="galleryCaption" class="block text-xs font-medium text-slate-700 mb-1">ছবির ক্যাপশন *</label>
+            <input id="galleryCaption" type="text" required placeholder="যেমন: শারদোৎসব ও শাখা সমাগম" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label for="galleryDate" class="block text-xs font-medium text-slate-700 mb-1">তারিখ</label>
+            <input id="galleryDate" type="date" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-sm transition">
+            + গ্যালারিতে যোগ করুন
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-base font-semibold text-slate-900 mb-4">শাখার ছবি গ্যালারি</h2>
+        <div id="galleryList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SECTION 7: EXPORT & RSS XML ==================== -->
+    <section id="sec-export" class="main-section hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Branch Settings & Export Buttons -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h2 class="text-base font-semibold text-slate-900">শাখা / সংগঠনের তথ্য</h2>
+          <div>
+            <label for="channelTitle" class="block text-xs font-medium text-slate-700 mb-1">শাখার নাম *</label>
+            <input id="channelTitle" type="text" value="SRB" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label for="channelLink" class="block text-xs font-medium text-slate-700 mb-1">ওয়েবসাইট লিঙ্ক *</label>
+            <input id="channelLink" type="url" value="https://example.org/swayamsevak" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm code-font focus:outline-none focus:ring-2 focus:ring-orange-500" />
+          </div>
+          <div>
+            <label for="channelDesc" class="block text-xs font-medium text-slate-700 mb-1">সংক্ষিপ্ত বিবরণ *</label>
+            <textarea id="channelDesc" rows="2" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500">স্বয়ংসেবক তালিকা, হাজিরা, অর্থের হিসাব, নোটিশবোর্ড, গান, প্রার্থনা, সুভাষিতম, ভোজন মন্ত্র, সূর্য প্রণাম ও যোগাসনের সম্পূর্ণ ফাইল।</textarea>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+          <h2 class="text-base font-semibold text-slate-900">সম্পূর্ণ ফাইল ডাউনলোড</h2>
+          <p class="text-xs text-slate-500">আপনার অ্যাপের সব তথ্য (স্বয়ংসেবক, হাজিরা, হিসাব, নোটিশ, গান-প্রার্থনা ও ছবি) একসাথে সংরক্ষণ করুন।</p>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button id="downloadBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-orange-500 hover:bg-orange-600 text-white shadow-sm transition">
+              সম্পূর্ণ RSS XML ফাইল ডাউনলোড (.xml)
+            </button>
+            <button id="downloadJsonBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
+              সম্পূর্ণ ব্যাকআপ ডাউনলোড — ছবিসহ (.json)
+            </button>
+            <button id="downloadCsvBtn" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              স্বয়ংসেবক তালিকা Excel (.csv)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live XML Preview -->
+      <div class="lg:col-span-7 bg-slate-900 text-slate-100 rounded-2xl shadow-sm border border-slate-800 flex flex-col overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-semibold text-white">লাইভ RSS XML প্রিভিউ</span>
+            <span id="lineCount" class="text-xs px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 code-font">0 lines</span>
+          </div>
+          <button id="copyBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+            XML কপি করুন
+          </button>
+        </div>
+        <div class="p-5 overflow-auto max-h-[60vh]">
+          <pre id="xmlOutput" class="code-font text-xs sm:text-sm leading-relaxed text-emerald-300 whitespace-pre-wrap break-words"></pre>
+        </div>
+        <div class="px-5 py-2.5 bg-slate-950/60 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+          <span>RSS 2.0 + সম্পূর্ণ শাখা ডেটা (UTF-8)</span>
+          <span id="charCount" class="code-font">0 chars</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-30 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-200">
+    সংরক্ষিত হয়েছে!
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'srb_complete_app_v5';
+
+    function todayDateInput() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    const LIB_LABELS = {
+      song: 'গান',
+      prayer: 'প্রার্থনা',
+      subhashitam: 'সুভাষিতম',
+      bhojan: 'ভোজন মন্ত্র',
+      surya: 'সূর্য প্রণাম',
+      yoga: 'যোগাসন'
+    };
+
+    function createInitialState() {
+      const today = todayDateInput();
+      return {
+        channel: {
+          title: 'SRB',
+          link: 'https://example.org/swayamsevak',
+          desc: 'স্বয়ংসেবক তালিকা, হাজিরা, অর্থের হিসাব, নোটিশবোর্ড, গান, প্রার্থনা, সুভাষিতম, ভোজন মন্ত্র, সূর্য প্রণাম ও যোগাসনের সম্পূর্ণ ফাইল।'
+        },
+        members: [
+          {
+            id: 'mem-1',
+            name: 'অরুণাভ মুখার্জী (উদাহরণ)',
+            phone: '+91 98300 11223',
+            role: 'শাখা কার্যবাহ',
+            bloodGroup: 'O+',
+            occupation: 'বিদ্যালয় শিক্ষক',
+            unit: 'বসুধা শাখা',
+            address: 'বসুধা বাজার, পশ্চিম বর্ধমান, পশ্চিমবঙ্গ - ৭১৩৩৬৩',
+            joinDate: '2022-04-14',
+            emergency: 'জরুরি: +91 98300 44556',
+            photo: ''
+          },
+          {
+            id: 'mem-2',
+            name: 'সৌরভ মণ্ডল (উদাহরণ)',
+            phone: '+91 94340 77889',
+            role: 'মুখ্য শিক্ষক',
+            bloodGroup: 'B+',
+            occupation: 'ব্যবসা',
+            unit: 'বসুধা শাখা',
+            address: 'উত্তর পাড়া, বসুধা, পশ্চিমবঙ্গ',
+            joinDate: '2023-08-15',
+            emergency: '',
+            photo: ''
+          }
+        ],
+        attendance: {
+          [today]: { 'mem-1': true, 'mem-2': true }
+        },
+        finance: [
+          { id: 'fin-1', type: 'income', amount: 2500, desc: 'মাসিক সংগ্রহ ও অনুদান (উদাহরণ)', category: 'মাসিক চাঁদা', date: today },
+          { id: 'fin-2', type: 'expense', amount: 650, desc: 'শাখার খেলার সামগ্রী ক্রয় (উদাহরণ)', category: 'শাখা সামগ্রী', date: today }
+        ],
+        notices: [
+          { id: 'not-1', title: 'রবিবারের বিশেষ শাখা ও বৈঠক', date: today, priority: 'urgent', body: 'আগামী রবিবার সকাল ৬:৩০ মিনিটে সকল স্বয়ংসেবককে পূর্ণ গণবেশে উপস্থিত থাকার অনুরোধ করা হচ্ছে।' }
+        ],
+        library: {
+          song: [
+            { id: 'lib-s1', title: 'সংঘবদ্ধ পথচলা (নমুনা গান)', content: 'একসাথে চলো মোরা দেশের তরে,\nসবার হৃদয়ে আলো জ্বালাই ঘরে ঘরে।\nসেবা ও ত্যাগের পথে দৃঢ় হোক মন,\nগড়ি মোরা সুন্দর এই জীবন।', note: 'সমবেত কণ্ঠে গাওয়ার জন্য নমুনা গান। আপনি নিজের পছন্দের গান যোগ করতে পারেন।' }
+          ],
+          prayer: [
+            { id: 'lib-p1', title: 'নমস্তে সদা বৎসলে মাতৃভূমে', content: 'নমস্তে সদা বৎসলে মাতৃভূমে\nত্বয়া হিন্দুভূমে সুখং বর্ধিতোহহম্।\nমহামঙ্গলে পুণ্যভূমে ত্বদর্থে\nপতত্বেষ কায়ো নমস্তে নমস্তে॥', note: 'শাখা শেষে সমবেত প্রার্থনা। সম্পূর্ণ পাঠ এডিট বা নতুন প্রার্থনা যোগ করতে পারেন।' }
+          ],
+          subhashitam: [
+            { id: 'lib-sub1', title: 'উদ্যম ও সাফল্য', content: 'উদ্যমেন হি সিধ্যন্তি কার্যাণি ন মনোরথৈঃ।\nন হি সুপ্তস্য সিংহস্য প্রবিশন্তি মুখে মৃগাঃ॥', note: 'অর্থ: কেবল ইচ্ছা করলেই কাজ সফল হয় না, পরিশ্রমেই সাফল্য আসে। ঘুমন্ত সিংহের মুখে হরিণ নিজে থেকে প্রবেশ করে না।' }
+          ],
+          bhojan: [
+            { id: 'lib-b1', title: 'ভোজন মন্ত্র (ব্রহ্মার্পণম্)', content: 'ব্রহ্মার্পণং ব্রহ্ম হবির্ব্রহ্মাগ্নৌ ব্রহ্মণা হুতম্।\nব্রহ্মৈব তেন গন্তব্যং ব্রহ্মকর্মসমাধিনা॥\nওঁ শান্তিঃ শান্তিঃ শান্তিঃ॥', note: 'ভোজনের পূর্বে পাঠ্য পবিত্র মন্ত্র (শ্রীমদ্ভগবদ্গীতা ৪.২৪)।' }
+          ],
+          surya: [
+            { id: 'lib-sn1', title: 'সূর্য প্রণামের ১২টি মন্ত্র ও ধাপ', content: '১. ওঁ মিত্রায় নমঃ (প্রণামাসন)\n২. ওঁ রবয়ে নমঃ (হস্তোত্তানাসন)\n৩. ওঁ সূর্যায় নমঃ (পদহস্তাসন)\n৪. ওঁ ভানবে নমঃ (অশ্বসঞ্চালনাসন)\n৫. ওঁ খগায় নমঃ (পর্বতাসন)\n৬. ওঁ পূষ্ণে নমঃ (অষ্টাঙ্গ নমস্কার)\n৭. ওঁ হিরণ্যগর্ভায় নমঃ (ভুজঙ্গাসন)\n৮. ওঁ মরীচয়ে নমঃ (পর্বতাসন)\n৯. ওঁ আদিত্যায় নমঃ (অশ্বসঞ্চালনাসন)\n১০. ওঁ সবিত্রে নমঃ (পদহস্তাসন)\n১১. ওঁ অর্কায় নমঃ (হস্তোত্তানাসন)\n১২. ওঁ ভাস্করায় নমঃ (প্রণামাসন)', note: 'প্রতিদিন সকালে খালি পেটে ৩ থেকে ১২ বার অভ্যাস করুন।' }
+          ],
+          yoga: [
+            { id: 'lib-y1', title: 'ভুজঙ্গাসন (Cobra Pose)', content: 'উপুড় হয়ে শুয়ে দুই হাতের তালু কাঁধের পাশে রাখুন। শ্বাস নিতে নিতে বুক ও মাথা ধীরে ধীরে উপরে তুলুন, নাভি মাটিতে লেগে থাকবে। ১৫-২০ সেকেন্ড ধরে রেখে শ্বাস ছাড়তে ছাড়তে নামুন।', note: 'উপকারিতা: মেরুদণ্ড নমনীয় হয়, কোমরের ব্যথা কমে এবং ফুসফুস শক্তিশালী হয়।' },
+            { id: 'lib-y2', title: 'বৃক্ষাসন (Tree Pose)', content: 'সোজা হয়ে দাঁড়িয়ে ডান পায়ের পাতা বাম উরুর ভেতরের দিকে রাখুন। ভারসাম্য রেখে দুই হাত উপরে তুলে নমস্কার মুদ্রায় রাখুন। ২০-৩০ সেকেন্ড স্থির থাকুন।', note: 'উপকারিতা: মনোযোগ বৃদ্ধি পায় এবং পায়ের পেশী মজবুত হয়।' }
+          ]
+        },
+        gallery: []
+      };
+    }
+
+    let state = createInitialState();
+    let activeMainTab = 'members';
+    let activeLibTab = 'song';
+    let editingMemberId = null;
+    let currentMemberPhoto = '';
+    let currentGalleryPhoto = '';
+    let toastTimer = null;
+
+    // Elements
+    const headerBranchTitle = document.getElementById('headerBranchTitle');
+    const saveStatusBadge = document.getElementById('saveStatusBadge');
+    const navMemberCount = document.getElementById('navMemberCount');
+    const navNoticeCount = document.getElementById('navNoticeCount');
+    const navPhotoCount = document.getElementById('navPhotoCount');
+    const toast = document.getElementById('toast');
+
+    // Member elements
+    const itemForm = document.getElementById('itemForm');
+    const itemFormHeading = document.getElementById('itemFormHeading');
+    const saveItemBtn = document.getElementById('saveItemBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const photoPreviewBox = document.getElementById('photoPreviewBox');
+    const photoFileInput = document.getElementById('photoFileInput');
+    const uploadPhotoBtn = document.getElementById('uploadPhotoBtn');
+    const clearPhotoBtn = document.getElementById('clearPhotoBtn');
+    const memberInputs = {
+      name: document.getElementById('memberName'),
+      phone: document.getElementById('memberPhone'),
+      role: document.getElementById('memberRole'),
+      bloodGroup: document.getElementById('memberBloodGroup'),
+      occupation: document.getElementById('memberOccupation'),
+      unit: document.getElementById('memberUnit'),
+      address: document.getElementById('memberAddress'),
+      joinDate: document.getElementById('memberJoinDate'),
+      emergency: document.getElementById('memberEmergency'),
+      photoUrl: document.getElementById('memberPhotoUrl')
+    };
+    const itemsList = document.getElementById('itemsList');
+    const itemCountBadge = document.getElementById('itemCountBadge');
+    const searchInput = document.getElementById('searchInput');
+    const bloodFilter = document.getElementById('bloodFilter');
+
+    // Attendance elements
+    const attendanceDate = document.getElementById('attendanceDate');
+    const attTotal = document.getElementById('attTotal');
+    const attPresent = document.getElementById('attPresent');
+    const attAbsent = document.getElementById('attAbsent');
+    const attendanceList = document.getElementById('attendanceList');
+    const markAllPresentBtn = document.getElementById('markAllPresentBtn');
+    const downloadAttendanceCsvBtn = document.getElementById('downloadAttendanceCsvBtn');
+
+    // Finance elements
+    const finIncomeTotal = document.getElementById('finIncomeTotal');
+    const finExpenseTotal = document.getElementById('finExpenseTotal');
+    const finBalanceTotal = document.getElementById('finBalanceTotal');
+    const financeForm = document.getElementById('financeForm');
+    const finType = document.getElementById('finType');
+    const finAmount = document.getElementById('finAmount');
+    const finDesc = document.getElementById('finDesc');
+    const finCategory = document.getElementById('finCategory');
+    const finDate = document.getElementById('finDate');
+    const financeList = document.getElementById('financeList');
+    const downloadFinanceCsvBtn = document.getElementById('downloadFinanceCsvBtn');
+
+    // Notice elements
+    const noticeForm = document.getElementById('noticeForm');
+    const noticeTitle = document.getElementById('noticeTitle');
+    const noticeDate = document.getElementById('noticeDate');
+    const noticePriority = document.getElementById('noticePriority');
+    const noticeBody = document.getElementById('noticeBody');
+    const noticesList = document.getElementById('noticesList');
+
+    // Library elements
+    const libFormTitle = document.getElementById('libFormTitle');
+    const libraryForm = document.getElementById('libraryForm');
+    const libItemTitle = document.getElementById('libItemTitle');
+    const libItemContent = document.getElementById('libItemContent');
+    const libItemNote = document.getElementById('libItemNote');
+    const libraryList = document.getElementById('libraryList');
+
+    // Gallery elements
+    const galleryForm = document.getElementById('galleryForm');
+    const galleryPreviewBox = document.getElementById('galleryPreviewBox');
+    const galleryFileInput = document.getElementById('galleryFileInput');
+    const uploadGalleryBtn = document.getElementById('uploadGalleryBtn');
+    const galleryUrlInput = document.getElementById('galleryUrlInput');
+    const galleryCaption = document.getElementById('galleryCaption');
+    const galleryDate = document.getElementById('galleryDate');
+    const galleryList = document.getElementById('galleryList');
+
+    // Export / Channel elements
+    const channelTitle = document.getElementById('channelTitle');
+    const channelLink = document.getElementById('channelLink');
+    const channelDesc = document.getElementById('channelDesc');
+    const xmlOutput = document.getElementById('xmlOutput');
+    const lineCount = document.getElementById('lineCount');
+    const charCount = document.getElementById('charCount');
+    const copyBtn = document.getElementById('copyBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+    const quickCsvBtn = document.getElementById('quickCsvBtn');
+    const downloadJsonBtn = document.getElementById('downloadJsonBtn');
+    const importBtn = document.getElementById('importBtn');
+    const importFileInput = document.getElementById('importFileInput');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+    const escapeHtml = escapeXml;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        saveStatusBadge.textContent = 'স্টোরেজ পূর্ণ — JSON সেভ করুন';
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const def = createInitialState();
+          state = {
+            channel: { ...def.channel, ...(parsed.channel || {}) },
+            members: Array.isArray(parsed.members) ? parsed.members : def.members,
+            attendance: parsed.attendance && typeof parsed.attendance === 'object' ? parsed.attendance : def.attendance,
+            finance: Array.isArray(parsed.finance) ? parsed.finance : def.finance,
+            notices: Array.isArray(parsed.notices) ? parsed.notices : def.notices,
+            library: { ...def.library, ...(parsed.library || {}) },
+            gallery: Array.isArray(parsed.gallery) ? parsed.gallery : []
+          };
+        }
+      } catch (e) {
+        saveStatusBadge.textContent = 'অস্থায়ী মোড';
+      }
+    }
+
+    function compressImageFile(file, maxDim, callback) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+            else { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', 0.78));
+        };
+        img.onerror = () => showToast('ছবিটি লোড করা যায়নি।');
+        img.src = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function getInitials(name) {
+      const cleaned = (name || '').trim();
+      if (!cleaned) return 'স';
+      const parts = cleaned.split(/\s+/);
+      return parts.length >= 2 ? (parts[0][0] + parts[1][0]) : cleaned.slice(0, 2);
+    }
+
+    // ---- Navigation ----
+    function switchMainTab(tab) {
+      activeMainTab = tab;
+      document.querySelectorAll('.main-section').forEach((sec) => sec.classList.add('hidden'));
+      const target = document.getElementById(`sec-${tab}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+        if (btn.dataset.mainTab === tab) {
+          btn.className = 'main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap bg-orange-500 text-white shadow-sm transition';
+        } else {
+          btn.className = 'main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap text-slate-700 hover:bg-white transition';
+        }
+      });
+
+      if (tab === 'export') renderXml();
+      if (tab === 'attendance') renderAttendance();
+    }
+
+    // ---- Members ----
+    function updateMemberPhotoPreview() {
+      const src = currentMemberPhoto || memberInputs.photoUrl.value.trim();
+      if (src) {
+        photoPreviewBox.innerHTML = `<img src="${escapeHtml(src)}" alt="প্রিভিউ" class="w-full h-full object-cover" />`;
+        clearPhotoBtn.classList.remove('hidden');
+      } else {
+        photoPreviewBox.innerHTML = '<span>ছবি নেই</span>';
+        clearPhotoBtn.classList.add('hidden');
+      }
+    }
+
+    function clearMemberForm() {
+      editingMemberId = null;
+      currentMemberPhoto = '';
+      itemForm.reset();
+      memberInputs.joinDate.value = todayDateInput();
+      updateMemberPhotoPreview();
+      itemFormHeading.textContent = 'নতুন স্বয়ংসেবক যোগ করুন';
+      saveItemBtn.textContent = '+ স্বয়ংসেবক যোগ করুন';
+      cancelEditBtn.classList.add('hidden');
+      renderMembers();
+    }
+
+    function renderMembers() {
+      itemCountBadge.textContent = String(state.members.length);
+      navMemberCount.textContent = String(state.members.length);
+      const q = (searchInput.value || '').trim().toLowerCase();
+      const bf = bloodFilter.value;
+
+      const filtered = state.members.filter((m) => {
+        if (bf && m.bloodGroup !== bf) return false;
+        if (!q) return true;
+        return [m.name, m.phone, m.role, m.bloodGroup, m.occupation, m.unit, m.address, m.emergency]
+          .join(' ').toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        itemsList.innerHTML = '<div class="md:col-span-2 text-sm text-slate-500 text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">কোনো স্বয়ংসেবক পাওয়া যায়নি।</div>';
+        return;
+      }
+
+      itemsList.innerHTML = filtered.map((m) => {
+        const isEditing = m.id === editingMemberId;
+        const avatar = m.photo
+          ? `<img src="${escapeHtml(m.photo)}" alt="${escapeHtml(m.name)}" class="w-14 h-14 rounded-xl object-cover border border-slate-200 shrink-0" />`
+          : `<div class="w-14 h-14 rounded-xl bg-orange-100 text-orange-700 font-bold text-base flex items-center justify-center shrink-0">${escapeHtml(getInitials(m.name))}</div>`;
+
+        return `
+          <article class="p-4 rounded-2xl border ${isEditing ? 'border-orange-400 bg-orange-50/30' : 'border-slate-200 bg-white'} shadow-sm flex flex-col justify-between gap-2.5">
+            <div class="space-y-2">
+              <div class="flex items-start gap-3">
+                ${avatar}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-start justify-between gap-1.5">
+                    <h3 class="text-sm font-bold text-slate-900 break-words">${escapeHtml(m.name)}</h3>
+                    ${m.bloodGroup ? `<span class="px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700 shrink-0">${escapeHtml(m.bloodGroup)}</span>` : ''}
+                  </div>
+                  <div class="flex flex-wrap gap-1 mt-1">
+                    ${m.role ? `<span class="px-2 py-0.5 text-[11px] font-semibold rounded-md bg-orange-100 text-orange-800">${escapeHtml(m.role)}</span>` : ''}
+                    ${m.unit ? `<span class="px-2 py-0.5 text-[11px] rounded-md bg-slate-100 text-slate-600">${escapeHtml(m.unit)}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="text-xs text-slate-600 space-y-1 pt-1 border-t border-slate-100">
+                ${m.phone ? `<div><span class="font-semibold text-slate-700">ফোন:</span> <span class="code-font">${escapeHtml(m.phone)}</span></div>` : ''}
+                ${m.occupation ? `<div><span class="font-semibold text-slate-700">পেশা:</span> ${escapeHtml(m.occupation)}</div>` : ''}
+                ${m.address ? `<div><span class="font-semibold text-slate-700">ঠিকানা:</span> ${escapeHtml(m.address)}</div>` : ''}
+                ${m.emergency ? `<div class="text-slate-500"><span class="font-semibold text-slate-700">নোট:</span> ${escapeHtml(m.emergency)}</div>` : ''}
+              </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+              <button type="button" data-action="edit" data-id="${escapeHtml(m.id)}" class="px-3 py-1 text-xs font-medium rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">এডিট</button>
+              <button type="button" data-action="delete" data-id="${escapeHtml(m.id)}" class="px-3 py-1 text-xs font-medium rounded-lg bg-red-50 hover:bg-red-100 text-red-600">ডিলিট</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ---- Attendance ----
+    function renderAttendance() {
+      const dateKey = attendanceDate.value || todayDateInput();
+      const dayRecord = state.attendance[dateKey] || {};
+      const total = state.members.length;
+      let presentCount = 0;
+
+      if (total === 0) {
+        attTotal.textContent = '0';
+        attPresent.textContent = '0';
+        attAbsent.textContent = '0';
+        attendanceList.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">হাজিরা নেওয়ার জন্য প্রথমে স্বয়ংসেবক যোগ করুন।</div>';
+        return;
+      }
+
+      attendanceList.innerHTML = state.members.map((m) => {
+        const isPresent = Boolean(dayRecord[m.id]);
+        if (isPresent) presentCount++;
+        return `
+          <div class="px-4 py-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50 transition">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(m.name)}</div>
+              <div class="text-xs text-slate-500">${escapeHtml(m.role || '')}${m.phone ? ' • ' + escapeHtml(m.phone) : ''}</div>
+            </div>
+            <button type="button" data-att-id="${escapeHtml(m.id)}" class="px-4 py-1.5 rounded-xl text-xs font-semibold transition shrink-0 ${
+              isPresent
+                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }">
+              ${isPresent ? '✓ উপস্থিত' : 'অনুপস্থিত'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      attTotal.textContent = String(total);
+      attPresent.textContent = String(presentCount);
+      attAbsent.textContent = String(total - presentCount);
+    }
+
+    // ---- Finance ----
+    function renderFinance() {
+      let income = 0;
+      let expense = 0;
+      state.finance.forEach((f) => {
+        const amt = Number(f.amount) || 0;
+        if (f.type === 'income') income += amt;
+        else expense += amt;
+      });
+      const balance = income - expense;
+
+      finIncomeTotal.textContent = `₹${income.toLocaleString('en-IN')}`;
+      finExpenseTotal.textContent = `₹${expense.toLocaleString('en-IN')}`;
+      finBalanceTotal.textContent = `₹${balance.toLocaleString('en-IN')}`;
+      finBalanceTotal.className = `text-2xl font-bold mt-1 ${balance < 0 ? 'text-rose-700' : 'text-slate-900'}`;
+
+      if (state.finance.length === 0) {
+        financeList.innerHTML = '<div class="text-sm text-slate-500 text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">এখনো কোনো হিসাব যোগ করা হয়নি।</div>';
+        return;
+      }
+
+      financeList.innerHTML = state.finance.map((f) => {
+        const isInc = f.type === 'income';
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 text-[11px] font-semibold rounded-md ${isInc ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                  ${isInc ? 'আয়' : 'ব্যয়'}
+                </span>
+                <span class="text-xs text-slate-500">${escapeHtml(f.category || '')} • ${escapeHtml(f.date || '')}</span>
+              </div>
+              <div class="text-sm font-medium text-slate-900 mt-1">${escapeHtml(f.desc)}</div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="text-sm font-bold code-font ${isInc ? 'text-emerald-700' : 'text-rose-700'}">${isInc ? '+' : '-'}₹${(Number(f.amount) || 0).toLocaleString('en-IN')}</span>
+              <button type="button" data-del-fin="${escapeHtml(f.id)}" class="px-2 py-1 text-xs rounded-lg bg-red-50 hover:bg-red-100 text-red-600">ডিলিট</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ---- Notices ----
+    function renderNotices() {
+      navNoticeCount.textContent = String(state.notices.length);
+      if (state.notices.length === 0) {
+        noticesList.innerHTML = '<div class="text-sm text-slate-500 text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">কোনো নোটিশ নেই।</div>';
+        return;
+      }
+
+      noticesList.innerHTML = state.notices.map((n) => `
+        <article class="p-4 rounded-xl border ${n.priority === 'urgent' ? 'border-rose-300 bg-rose-50/40' : 'border-slate-200 bg-white'} space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${n.priority === 'urgent' ? '<span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-600 text-white">জরুরি</span>' : '<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-200 text-slate-700">সাধারণ</span>'}
+              <h3 class="text-sm font-bold text-slate-900">${escapeHtml(n.title)}</h3>
+            </div>
+            <button type="button" data-del-notice="${escapeHtml(n.id)}" class="px-2 py-1 text-xs rounded-lg bg-red-50 hover:bg-red-100 text-red-600 shrink-0">ডিলিট</button>
+          </div>
+          <div class="text-xs text-slate-500">তারিখ: ${escapeHtml(n.date || '')}</div>
+          <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(n.body)}</p>
+        </article>
+      `).join('');
+    }
+
+    // ---- Library (গান, প্রার্থনা, সুভাষিতম, ভোজন মন্ত্র, সূর্য প্রণাম, যোগাসন) ----
+    function switchLibTab(cat) {
+      activeLibTab = cat;
+      libFormTitle.textContent = `নতুন ${LIB_LABELS[cat]} যোগ করুন`;
+      document.querySelectorAll('.lib-tab-btn').forEach((btn) => {
+        if (btn.dataset.libTab === cat) {
+          btn.className = 'lib-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-500 text-white transition';
+        } else {
+          btn.className = 'lib-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+      renderLibrary();
+    }
+
+    function renderLibrary() {
+      const list = state.library[activeLibTab] || [];
+      if (list.length === 0) {
+        libraryList.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">এখনো কোনো ${LIB_LABELS[activeLibTab]} যোগ করা হয়নি। বাম পাশের ফর্ম থেকে যোগ করুন।</div>`;
+        return;
+      }
+
+      libraryList.innerHTML = list.map((item) => `
+        <article class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">${escapeHtml(item.title)}</h3>
+            <button type="button" data-del-lib="${escapeHtml(item.id)}" class="px-2.5 py-1 text-xs rounded-lg bg-red-50 hover:bg-red-100 text-red-600 shrink-0">ডিলিট</button>
+          </div>
+          <div class="p-3.5 rounded-xl bg-orange-50/50 border border-orange-100 text-sm text-slate-800 whitespace-pre-line leading-relaxed">${escapeHtml(item.content)}</div>
+          ${item.note ? `<p class="text-xs text-slate-600 leading-relaxed"><span class="font-semibold text-slate-700">অর্থ / টীকা:</span> ${escapeHtml(item.note)}</p>` : ''}
+        </article>
+      `).join('');
+    }
+
+    // ---- Photo Gallery ----
+    function updateGalleryPreview() {
+      const src = currentGalleryPhoto || galleryUrlInput.value.trim();
+      galleryPreviewBox.innerHTML = src
+        ? `<img src="${escapeHtml(src)}" alt="প্রিভিউ" class="w-full h-full object-cover" />`
+        : '<span>ছবি নির্বাচন করুন</span>';
+    }
+
+    function renderGallery() {
+      navPhotoCount.textContent = String(state.gallery.length);
+      if (state.gallery.length === 0) {
+        galleryList.innerHTML = '<div class="sm:col-span-2 md:col-span-3 text-sm text-slate-500 text-center py-10 bg-slate-50 rounded-xl border border-dashed border-slate-300">গ্যালারিতে এখনো কোনো ছবি নেই। বাম পাশ থেকে ছবি আপলোড করুন।</div>';
+        return;
+      }
+
+      galleryList.innerHTML = state.gallery.map((g) => `
+        <figure class="rounded-xl border border-slate-200 overflow-hidden bg-white shadow-sm flex flex-col">
+          <img src="${escapeHtml(g.src)}" alt="${escapeHtml(g.caption)}" class="w-full h-40 object-cover bg-slate-100" />
+          <figcaption class="p-3 flex items-start justify-between gap-2 flex-1">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-900 break-words">${escapeHtml(g.caption)}</div>
+              ${g.date ? `<div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(g.date)}</div>` : ''}
+            </div>
+            <button type="button" data-del-photo="${escapeHtml(g.id)}" class="px-2 py-1 text-[11px] rounded-md bg-red-50 hover:bg-red-100 text-red-600 shrink-0">ডিলিট</button>
+          </figcaption>
+        </figure>
+      `).join('');
+    }
+
+    // ---- RSS XML Export (Everything Included!) ----
+    function buildRssXml() {
+      const cTitle = escapeXml(state.channel.title || 'শাখা ফাইল');
+      const cLink = escapeXml(state.channel.link || 'https://example.org');
+      const cDesc = escapeXml(state.channel.desc || '');
+      const now = new Date().toUTCString();
+
+      const lines = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:shakha="https://example.org/ns/shakha">',
+        '  <channel>',
+        `    <title>${cTitle}</title>`,
+        `    <link>${cLink}</link>`,
+        `    <description>${cDesc}</description>`,
+        '    <language>bn</language>',
+        `    <lastBuildDate>${now}</lastBuildDate>`
+      ];
+
+      // Members
+      state.members.forEach((m) => {
+        lines.push('    <item>');
+        lines.push(`      <title>স্বয়ংসেবক: ${escapeXml(m.name)} (${escapeXml(m.role)})</title>`);
+        lines.push(`      <category>স্বয়ংসেবক</category>`);
+        lines.push(`      <description>ফোন: ${escapeXml(m.phone)} | পদ: ${escapeXml(m.role)} | রক্ত: ${escapeXml(m.bloodGroup)} | পেশা: ${escapeXml(m.occupation)} | ঠিকানা: ${escapeXml(m.address)}</description>`);
+        lines.push(`      <shakha:phone>${escapeXml(m.phone)}</shakha:phone>`);
+        lines.push(`      <shakha:bloodGroup>${escapeXml(m.bloodGroup)}</shakha:bloodGroup>`);
+        lines.push(`      <shakha:occupation>${escapeXml(m.occupation)}</shakha:occupation>`);
+        lines.push(`      <shakha:address>${escapeXml(m.address)}</shakha:address>`);
+        lines.push('    </item>');
+      });
+
+      // Notices
+      state.notices.forEach((n) => {
+        lines.push('    <item>');
+        lines.push(`      <title>নোটিশ: ${escapeXml(n.title)}</title>`);
+        lines.push('      <category>নোটিশবোর্ড</category>');
+        lines.push(`      <description>${escapeXml(n.body)}</description>`);
+        lines.push(`      <shakha:date>${escapeXml(n.date)}</shakha:date>`);
+        lines.push('    </item>');
+      });
+
+      // Library (Songs, Prayers, Subhashitam, Bhojan, Surya, Yoga)
+      Object.keys(LIB_LABELS).forEach((cat) => {
+        (state.library[cat] || []).forEach((it) => {
+          lines.push('    <item>');
+          lines.push(`      <title>${LIB_LABELS[cat]}: ${escapeXml(it.title)}</title>`);
+          lines.push(`      <category>${LIB_LABELS[cat]}</category>`);
+          lines.push(`      <description>${escapeXml(it.content)}${it.note ? '\nটীকা: ' + escapeXml(it.note) : ''}</description>`);
+          lines.push('    </item>');
+        });
+      });
+
+      // Finance summary
+      let inc = 0, exp = 0;
+      state.finance.forEach((f) => { if (f.type === 'income') inc += Number(f.amount) || 0; else exp += Number(f.amount) || 0; });
+      lines.push('    <item>');
+      lines.push('      <title>অর্থের হিসাব সারসংক্ষেপ</title>');
+      lines.push('      <category>অর্থের হিসাব</category>');
+      lines.push(`      <description>মোট আয়: ₹${inc} | মোট ব্যয়: ₹${exp} | বর্তমান ব্যালেন্স: ₹${inc - exp} (মোট এন্ট্রি: ${state.finance.length})</description>`);
+      lines.push('    </item>');
+
+      lines.push('  </channel>');
+      lines.push('</rss>');
+      return lines.join('\n');
+    }
+
+    function renderXml() {
+      const xml = buildRssXml();
+      xmlOutput.textContent = xml;
+      lineCount.textContent = `${xml.split('\n').length} lines`;
+      charCount.textContent = `${xml.length} chars`;
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportMembersCsv() {
+      const headers = ['নাম', 'ফোন নম্বর', 'পদ', 'রক্তের গ্রুপ', 'পেশা', 'শাখা', 'ঠিকানা', 'যোগদানের তারিখ', 'নোট'];
+      const cell = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = [headers.map(cell).join(',')];
+      state.members.forEach((m) => {
+        rows.push([m.name, m.phone, m.role, m.bloodGroup, m.occupation, m.unit, m.address, m.joinDate, m.emergency].map(cell).join(','));
+      });
+      downloadFile('\uFEFF' + rows.join('\n'), 'SRB-swayamsevak-list.csv', 'text/csv;charset=utf-8');
+      showToast('স্বয়ংসেবক তালিকা Excel (CSV) ডাউনলোড হয়েছে!');
+    }
+
+    function renderAll() {
+      headerBranchTitle.textContent = state.channel.title || 'SRB';
+      channelTitle.value = state.channel.title || '';
+      channelLink.value = state.channel.link || '';
+      channelDesc.value = state.channel.desc || '';
+      renderMembers();
+      renderAttendance();
+      renderFinance();
+      renderNotices();
+      renderLibrary();
+      renderGallery();
+      renderXml();
+      saveState();
+    }
+
+    // ---- Event Listeners ----
+    document.querySelectorAll('.main-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchMainTab(btn.dataset.mainTab));
+    });
+
+    document.querySelectorAll('.lib-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchLibTab(btn.dataset.libTab));
+    });
+
+    // Member photo
+    uploadPhotoBtn.addEventListener('click', () => { photoFileInput.value = ''; photoFileInput.click(); });
+    photoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 260, (url) => {
+        currentMemberPhoto = url;
+        memberInputs.photoUrl.value = '';
+        updateMemberPhotoPreview();
+        showToast('ছবি যুক্ত হয়েছে!');
+      });
+    });
+    memberInputs.photoUrl.addEventListener('input', () => {
+      if (memberInputs.photoUrl.value.trim()) currentMemberPhoto = '';
+      updateMemberPhotoPreview();
+    });
+    clearPhotoBtn.addEventListener('click', () => {
+      currentMemberPhoto = '';
+      memberInputs.photoUrl.value = '';
+      updateMemberPhotoPreview();
+    });
+
+    // Member submit / edit / delete
+    itemForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = memberInputs.name.value.trim();
+      const phone = memberInputs.phone.value.trim();
+      const role = memberInputs.role.value.trim();
+      if (!name || !phone || !role) { showToast('নাম, ফোন ও পদ অবশ্যই দিন।'); return; }
+
+      const payload = {
+        id: editingMemberId || `mem-${Date.now()}`,
+        name, phone, role,
+        bloodGroup: memberInputs.bloodGroup.value,
+        occupation: memberInputs.occupation.value.trim(),
+        unit: memberInputs.unit.value.trim(),
+        address: memberInputs.address.value.trim(),
+        joinDate: memberInputs.joinDate.value || todayDateInput(),
+        emergency: memberInputs.emergency.value.trim(),
+        photo: currentMemberPhoto || memberInputs.photoUrl.value.trim()
+      };
+
+      if (editingMemberId) {
+        state.members = state.members.map((m) => (m.id === editingMemberId ? payload : m));
+        showToast('স্বয়ংসেবকের তথ্য আপডেট হয়েছে!');
+      } else {
+        state.members = [payload, ...state.members];
+        showToast('নতুন স্বয়ংসেবক যোগ হয়েছে!');
+      }
+      clearMemberForm();
+      renderAll();
+    });
+
+    itemsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.dataset.action === 'edit') {
+        const m = state.members.find((x) => x.id === id);
+        if (!m) return;
+        editingMemberId = id;
+        memberInputs.name.value = m.name || '';
+        memberInputs.phone.value = m.phone || '';
+        memberInputs.role.value = m.role || '';
+        memberInputs.bloodGroup.value = m.bloodGroup || '';
+        memberInputs.occupation.value = m.occupation || '';
+        memberInputs.unit.value = m.unit || '';
+        memberInputs.address.value = m.address || '';
+        memberInputs.joinDate.value = m.joinDate || todayDateInput();
+        memberInputs.emergency.value = m.emergency || '';
+        if (m.photo && m.photo.startsWith('data:image/')) { currentMemberPhoto = m.photo; memberInputs.photoUrl.value = ''; }
+        else { currentMemberPhoto = ''; memberInputs.photoUrl.value = m.photo || ''; }
+        updateMemberPhotoPreview();
+        itemFormHeading.textContent = 'স্বয়ংসেবকের তথ্য এডিট করুন';
+        saveItemBtn.textContent = 'তথ্য আপডেট করুন';
+        cancelEditBtn.classList.remove('hidden');
+        renderMembers();
+      } else if (btn.dataset.action === 'delete') {
+        state.members = state.members.filter((x) => x.id !== id);
+        if (editingMemberId === id) clearMemberForm();
+        renderAll();
+        showToast('স্বয়ংসেবক ডিলিট করা হয়েছে।');
+      }
+    });
+
+    cancelEditBtn.addEventListener('click', clearMemberForm);
+    searchInput.addEventListener('input', renderMembers);
+    bloodFilter.addEventListener('change', renderMembers);
+
+    // Attendance listeners
+    attendanceDate.addEventListener('change', renderAttendance);
+    attendanceList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-att-id]');
+      if (!btn) return;
+      const d = attendanceDate.value || todayDateInput();
+      if (!state.attendance[d]) state.attendance[d] = {};
+      state.attendance[d][btn.dataset.attId] = !state.attendance[d][btn.dataset.attId];
+      renderAttendance();
+      saveState();
+    });
+    markAllPresentBtn.addEventListener('click', () => {
+      const d = attendanceDate.value || todayDateInput();
+      state.attendance[d] = {};
+      state.members.forEach((m) => { state.attendance[d][m.id] = true; });
+      renderAttendance();
+      saveState();
+      showToast('সকলকে উপস্থিত চিহ্নিত করা হয়েছে!');
+    });
+    downloadAttendanceCsvBtn.addEventListener('click', () => {
+      const d = attendanceDate.value || todayDateInput();
+      const rec = state.attendance[d] || {};
+      const cell = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = [['তারিখ', 'নাম', 'পদ', 'ফোন', 'অবস্থা'].map(cell).join(',')];
+      state.members.forEach((m) => {
+        rows.push([d, m.name, m.role, m.phone, rec[m.id] ? 'উপস্থিত' : 'অনুপস্থিত'].map(cell).join(','));
+      });
+      downloadFile('\uFEFF' + rows.join('\n'), `hajira-${d}.csv`, 'text/csv;charset=utf-8');
+      showToast('হাজিরা CSV ডাউনলোড হয়েছে!');
+    });
+
+    // Finance listeners
+    financeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const amt = parseFloat(finAmount.value);
+      const desc = finDesc.value.trim();
+      if (!amt || amt <= 0 || !desc) { showToast('সঠিক পরিমাণ ও বিবরণ দিন।'); return; }
+      state.finance = [{
+        id: `fin-${Date.now()}`,
+        type: finType.value,
+        amount: amt,
+        desc,
+        category: finCategory.value,
+        date: finDate.value || todayDateInput()
+      }, ...state.finance];
+      financeForm.reset();
+      finDate.value = todayDateInput();
+      renderFinance();
+      renderXml();
+      saveState();
+      showToast('হিসাব যোগ হয়েছে!');
+    });
+    financeList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-fin]');
+      if (!btn) return;
+      state.finance = state.finance.filter((f) => f.id !== btn.dataset.delFin);
+      renderFinance();
+      renderXml();
+      saveState();
+      showToast('হিসাব ডিলিট করা হয়েছে।');
+    });
+    downloadFinanceCsvBtn.addEventListener('click', () => {
+      const cell = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const rows = [['তারিখ', 'ধরন', 'খাত', 'বিবরণ', 'টাকা (₹)'].map(cell).join(',')];
+      state.finance.forEach((f) => {
+        rows.push([f.date, f.type === 'income' ? 'আয়' : 'ব্যয়', f.category, f.desc, f.amount].map(cell).join(','));
+      });
+      downloadFile('\uFEFF' + rows.join('\n'), 'orther-hisab.csv', 'text/csv;charset=utf-8');
+      showToast('অর্থের হিসাব CSV ডাউনলোড হয়েছে!');
+    });
+
+    // Notices listeners
+    noticeForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = noticeTitle.value.trim();
+      const body = noticeBody.value.trim();
+      if (!title || !body) return;
+      state.notices = [{
+        id: `not-${Date.now()}`,
+        title, body,
+        date: noticeDate.value || todayDateInput(),
+        priority: noticePriority.value
+      }, ...state.notices];
+      noticeForm.reset();
+      noticeDate.value = todayDateInput();
+      renderNotices();
+      renderXml();
+      saveState();
+      showToast('নোটিশ প্রকাশিত হয়েছে!');
+    });
+    noticesList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-notice]');
+      if (!btn) return;
+      state.notices = state.notices.filter((n) => n.id !== btn.dataset.delNotice);
+      renderNotices();
+      renderXml();
+      saveState();
+      showToast('নোটিশ ডিলিট করা হয়েছে।');
+    });
+
+    // Library listeners
+    libraryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = libItemTitle.value.trim();
+      const content = libItemContent.value.trim();
+      if (!title || !content) return;
+      if (!state.library[activeLibTab]) state.library[activeLibTab] = [];
+      state.library[activeLibTab] = [{
+        id: `lib-${Date.now()}`,
+        title, content,
+        note: libItemNote.value.trim()
+      }, ...state.library[activeLibTab]];
+      libraryForm.reset();
+      renderLibrary();
+      renderXml();
+      saveState();
+      showToast(`${LIB_LABELS[activeLibTab]} সংরক্ষিত হয়েছে!`);
+    });
+    libraryList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-lib]');
+      if (!btn) return;
+      state.library[activeLibTab] = (state.library[activeLibTab] || []).filter((x) => x.id !== btn.dataset.delLib);
+      renderLibrary();
+      renderXml();
+      saveState();
+      showToast('আইটেম ডিলিট করা হয়েছে।');
+    });
+
+    // Gallery listeners
+    uploadGalleryBtn.addEventListener('click', () => { galleryFileInput.value = ''; galleryFileInput.click(); });
+    galleryFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFile(file, 500, (url) => {
+        currentGalleryPhoto = url;
+        galleryUrlInput.value = '';
+        updateGalleryPreview();
+      });
+    });
+    galleryUrlInput.addEventListener('input', () => {
+      if (galleryUrlInput.value.trim()) currentGalleryPhoto = '';
+      updateGalleryPreview();
+    });
+    galleryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const src = currentGalleryPhoto || galleryUrlInput.value.trim();
+      const caption = galleryCaption.value.trim();
+      if (!src || !caption) { showToast('ছবি ও ক্যাপশন অবশ্যই দিন।'); return; }
+      state.gallery = [{
+        id: `pic-${Date.now()}`,
+        src, caption,
+        date: galleryDate.value || todayDateInput()
+      }, ...state.gallery];
+      currentGalleryPhoto = '';
+      galleryForm.reset();
+      galleryDate.value = todayDateInput();
+      updateGalleryPreview();
+      renderGallery();
+      saveState();
+      showToast('ছবি গ্যালারিতে যোগ হয়েছে!');
+    });
+    galleryList.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-del-photo]');
+      if (!btn) return;
+      state.gallery = state.gallery.filter((g) => g.id !== btn.dataset.delPhoto);
+      renderGallery();
+      saveState();
+      showToast('ছবি ডিলিট করা হয়েছে।');
+    });
+
+    // Channel & Export listeners
+    [channelTitle, channelLink, channelDesc].forEach((el) => {
+      el.addEventListener('input', () => {
+        state.channel.title = channelTitle.value.trim();
+        state.channel.link = channelLink.value.trim();
+        state.channel.desc = channelDesc.value.trim();
+        headerBranchTitle.textContent = state.channel.title || 'SRB';
+        renderXml();
+        saveState();
+      });
+    });
+
+    copyBtn.addEventListener('click', () => {
+      const xml = xmlOutput.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(xml).then(() => showToast('XML কপি হয়েছে!')).catch(() => fallbackCopy(xml));
+      } else {
+        fallbackCopy(xml);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('XML কপি হয়েছে!'); } catch (e) { showToast('কপি করা যায়নি।'); }
+      document.body.removeChild(ta);
+    }
+
+    downloadBtn.addEventListener('click', () => {
+      downloadFile(xmlOutput.textContent, 'SRB-complete.xml', 'application/rss+xml;charset=utf-8');
+      showToast('SRB-complete.xml ডাউনলোড হয়েছে!');
+    });
+    downloadCsvBtn.addEventListener('click', exportMembersCsv);
+    quickCsvBtn.addEventListener('click', exportMembersCsv);
+    downloadJsonBtn.addEventListener('click', () => {
+      downloadFile(JSON.stringify(state, null, 2), 'SRB-backup.json', 'application/json;charset=utf-8');
+      showToast('সম্পূর্ণ ব্যাকআপ (.json) ডাউনলোড হয়েছে!');
+    });
+
+    importBtn.addEventListener('click', () => { importFileInput.value = ''; importFileInput.click(); });
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (parsed && Array.isArray(parsed.members)) {
+            const def = createInitialState();
+            state = {
+              channel: { ...def.channel, ...(parsed.channel || {}) },
+              members: parsed.members,
+              attendance: parsed.attendance || {},
+              finance: Array.isArray(parsed.finance) ? parsed.finance : [],
+              notices: Array.isArray(parsed.notices) ? parsed.notices : [],
+              library: { ...def.library, ...(parsed.library || {}) },
+              gallery: Array.isArray(parsed.gallery) ? parsed.gallery : []
+            };
+            renderAll();
+            showToast('সম্পূর্ণ ব্যাকআপ লোড হয়েছে!');
+          } else {
+            showToast('সঠিক JSON ব্যাকআপ ফাইল দিন।');
+          }
+        } catch (err) {
+          showToast('ফাইলটি পড়া যায়নি। অনুগ্রহ করে JSON ব্যাকআপ ব্যবহার করুন।');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    resetBtn.addEventListener('click', () => {
+      state = createInitialState();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      clearMemberForm();
+      renderAll();
+      showToast('উদাহরণ ডেটা রিসেট হয়েছে।');
+    });
+
+    // Init dates & render
+    const today = todayDateInput();
+    memberInputs.joinDate.value = today;
+    attendanceDate.value = today;
+    finDate.value = today;
+    noticeDate.value = today;
+    galleryDate.value = today;
+
+    loadState();
+    renderAll();
+    switchMainTab('members');
+    switchLibTab('song');
+  </script>
+</body>
+</html>
